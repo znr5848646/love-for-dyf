@@ -1,5 +1,5 @@
 var gulp        = require('gulp');
-var sass        = require('gulp-sass');
+var sass        = require('gulp-sass')(require('sass'));
 var prefix      = require('gulp-autoprefixer');
 var uglify      = require('gulp-uglify');
 var rename      = require('gulp-rename');
@@ -65,3 +65,25 @@ gulp.task('browser-sync', function() {
  * compile the jekyll site, launch BrowserSync & watch files.
  */
 gulp.task('default', ['watch', 'browser-sync']);
+
+/**
+ * Copy the static site (compiled css/js included) into dist/ for deployment
+ */
+gulp.task('copy', ['sass', 'babel'], function () {
+    return gulp.src([
+        'index.html',
+        '404.html',
+        'favicon.ico',
+        'css/**/*',
+        'img/**/*',
+        'js/**/*',
+        'assets/**/*',
+        'lib/**/*'
+    ], { base: '.' })
+        .pipe(gulp.dest('dist'));
+});
+
+/**
+ * Build task for CI/CD (Netlify): compile sass & js, then assemble dist/
+ */
+gulp.task('build', ['copy']);
